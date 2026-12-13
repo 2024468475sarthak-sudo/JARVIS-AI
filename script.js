@@ -42,7 +42,7 @@ function speak(text) {
 }
 
 
-function sendMessage() {
+async function sendMessage() {
   const message = messageInput.value.trim();
 
   if (!message) return;
@@ -50,29 +50,29 @@ function sendMessage() {
   addMessage("YOU", message);
   messageInput.value = "";
 
-  const command = message.toLowerCase();
-  let reply = "I'm listening. Tell me what you need.";
+  try {
+    const response = await fetch("https://jarvis-ai-brain.sarthakchoudhary536-84e.workers.dev/", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ message: message })
+    });
 
-  if (command.includes("hello") || command.includes("hi")) {
-    reply = "Hello! Good day. JARVIS systems are ready.";
-  } 
-  else if (command.includes("your name")) {
-    reply = "I am JARVIS, your personal AI assistant.";
-  } 
-  else if (command.includes("time")) {
-    reply = "The current time is " +
-      new Date().toLocaleTimeString();
-  } 
-  else if (command.includes("date")) {
-    reply = "Today's date is " +
-      new Date().toLocaleDateString();
-  } 
-  else if (command.includes("how are you")) {
-    reply = "All systems are functioning normally.";
-  } 
-  else if (command.includes("help")) {
-    reply = "You can ask me for the time, date, or a greeting.";
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "AI request failed");
+    }
+
+    addMessage("JARVIS", data.reply);
+    speak(data.reply);
+
+  } catch (error) {
+    addMessage("JARVIS", "I'm having trouble connecting to my AI brain. Please try again.");
+    console.error(error);
   }
+}
 
   setTimeout(() => {
     addMessage("JARVIS", reply);
