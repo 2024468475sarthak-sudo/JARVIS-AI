@@ -74,11 +74,6 @@ async function sendMessage() {
   }
 }
 
-  setTimeout(() => {
-    addMessage("JARVIS", reply);
-    speak(reply);
-  }, 500);
-}
 
 function listen() {
   const SpeechRecognition =
