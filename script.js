@@ -11,18 +11,36 @@ function addMessage(sender, text) {
   chat.scrollTop = chat.scrollHeight;
 }
 
+
 function speak(text) {
-  if ("speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
-
-    const speech = new SpeechSynthesisUtterance(text);
-    speech.lang = "en-US";
-    speech.rate = 1;
-    speech.pitch = 1;
-
-    window.speechSynthesis.speak(speech);
+  if (!("speechSynthesis" in window)) {
+    addMessage("JARVIS", "Voice is not supported in this browser.");
+    return;
   }
+
+  window.speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+
+  speech.lang = "en-US";
+  speech.rate = 0.92;
+  speech.pitch = 0.85;
+  speech.volume = 1;
+
+  const voices = window.speechSynthesis.getVoices();
+
+  const preferredVoice = voices.find(voice =>
+    voice.lang === "en-US" &&
+    /Google US English|Microsoft David|Alex/i.test(voice.name)
+  );
+
+  if (preferredVoice) {
+    speech.voice = preferredVoice;
+  }
+
+  window.speechSynthesis.speak(speech);
 }
+
 
 function sendMessage() {
   const message = messageInput.value.trim();
